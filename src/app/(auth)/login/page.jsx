@@ -23,6 +23,13 @@ const LoginPage = () => {
 
         console.log(res, error);
 
+        if (error) {
+            alert(error.message)
+        }
+        if (res) {
+            alert("signup successful")
+        }
+
     }
 
 
@@ -52,8 +59,8 @@ const LoginPage = () => {
                             placeholder="Enter your password"
                             {...register("password", { required: 'password filed is required' })}
                         />
-                        <span className='absolute right-2 top-4 cursor-pointer text-xl' onClick={() => setIsShowPassword(!isShowPassword )}>
-                           {isShowPassword?  <FaEye /> : <FaEyeSlash/>}
+                        <span className='absolute right-2 top-4 cursor-pointer text-xl' onClick={() => setIsShowPassword(!isShowPassword)}>
+                            {isShowPassword ? <FaEye /> : <FaEyeSlash />}
                         </span>
                         {errors.password &&
                             <p className='text-red-500'>{errors.password.message}</p>}
