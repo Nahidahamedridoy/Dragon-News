@@ -1,17 +1,30 @@
 'use client'
 
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const LoginPage = () => {
-    const { register, handleSubmit,watch,  formState: { errors } } = useForm()
+    const { register, handleSubmit, watch, formState: { errors } } = useForm();
 
-    const handleLoginFunc = (data) => {
+    const [isShowPassword, setIsShowPassword] = useState(false)
+
+    const handleLoginFunc = async (data) => {
         console.log(data);
+
+        const { data: res, error } = await authClient.signIn.email({
+            email: data.email, // required
+            password: data.password, // required
+            rememberMe: true,
+            callbackURL: "/",
+        });
+
+        console.log(res, error);
+
     }
-    console.log(watch ("email"));
-    console.log(watch ("password"));
+
 
     return (
         <div className='container mx-auto min-h-[80vh] flex justify-center items-center bg-slate-100'>
@@ -19,6 +32,7 @@ const LoginPage = () => {
                 <h2 className='font-bold text-3xl text-center mb-6'>Login your account</h2>
 
                 <form className='space-y-4 ' onSubmit={handleSubmit(handleLoginFunc)}>
+                    {/* email */}
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend">Email address</legend>
                         <input type="email"
@@ -30,13 +44,17 @@ const LoginPage = () => {
                             <p className='text-red-500'>{errors.password.message}</p>}
                     </fieldset>
                     {/* password */}
-                    <fieldset className="fieldset">
+                    <fieldset className="fieldset relative">
                         <legend className="fieldset-legend">Password</legend>
-                        <input type="password"
+                        <input
+                            type={isShowPassword ? "text" : "password"}
                             className="input"
                             placeholder="Enter your password"
                             {...register("password", { required: 'password filed is required' })}
                         />
+                        <span className='absolute right-2 top-4 cursor-pointer text-xl' onClick={() => setIsShowPassword(!isShowPassword )}>
+                           {isShowPassword?  <FaEye /> : <FaEyeSlash/>}
+                        </span>
                         {errors.password &&
                             <p className='text-red-500'>{errors.password.message}</p>}
                     </fieldset>

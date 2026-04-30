@@ -1,19 +1,40 @@
 'use client'
 
+import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const RegisterPage = () => {
-    const { register, handleSubmit, watch, formState: { errors } } = useForm()
+    const { register, handleSubmit, formState: { errors } } = useForm()
 
-    const handleRegisterFunc = (data) => {
+    const [isShowPassword , setIsShowPassword ] = useState(false);
+
+    const handleRegisterFunc = async (data) => {
         console.log(data);
         const { email, name, photo, password } = data;
         console.log(name, photo);
+
+        const { data: res, error } = await authClient.signUp.email({
+            name: name, // required
+            email: email, // required
+            password: password, // required
+            image: photo,
+            callbackURL: "/",
+        })
+
+        console.log(res, error);
+        if (error) {
+            alert(error.message)
+        }
+        if (res) {
+            alert("signup successful")
+        }
+
     }
-    console.log(watch("email"));
-    console.log(watch("password"));
+    // console.log(watch("email"));
+    // console.log(watch("password"));
 
     return (
         <div className='container mx-auto min-h-[80vh] flex justify-center items-center bg-slate-100'>
@@ -21,16 +42,7 @@ const RegisterPage = () => {
                 <h2 className='font-bold text-3xl text-center mb-6'>Register your account</h2>
 
                 <form className='space-y-4 ' onSubmit={handleSubmit(handleRegisterFunc)}>
-                    <fieldset className="fieldset">
-                        <legend className="fieldset-legend">Email address</legend>
-                        <input type="email"
-                            className="input"
-                            placeholder="Enter your email address"
-                            {...register("email", { required: "email filed is required" })}
-                        />
-                        {errors.email &&
-                            <p className='text-red-500'>{errors.password.message}</p>}
-                    </fieldset>
+
                     {/* Name */}
                     <fieldset className="fieldset">
                         <legend className="fieldset-legend">Name</legend>
@@ -53,14 +65,28 @@ const RegisterPage = () => {
                         {errors.photo &&
                             <p className='text-red-500'>{errors.photo.message}</p>}
                     </fieldset>
-                    {/* password */}
+                    {/* email */}
                     <fieldset className="fieldset">
+                        <legend className="fieldset-legend">Email</legend>
+                        <input type="email"
+                            className="input"
+                            placeholder="Enter your email address"
+                            {...register("email", { required: "email filed is required" })}
+                        />
+                        {errors.email &&
+                            <p className='text-red-500'>{errors.password.message}</p>}
+                    </fieldset>
+                    {/* password */}
+                    <fieldset className="fieldset relative">
                         <legend className="fieldset-legend">Password</legend>
-                        <input type="password"
+                        <input type={isShowPassword ? "text" : "password"}
                             className="input"
                             placeholder="Enter your password"
                             {...register("password", { required: 'password filed is required' })}
                         />
+                        <span className='absolute right-8 top-4 cursor-pointer text-xl' onClick={() => setIsShowPassword(!isShowPassword)}>
+                            {isShowPassword ? <FaEye /> : <FaEyeSlash />}
+                        </span>
                         {errors.password &&
                             <p className='text-red-500'>{errors.password.message}</p>}
                     </fieldset>
